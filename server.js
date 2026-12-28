@@ -66,3 +66,15 @@ io.on('connection', s => {
 });
 
 server.listen(process.env.PORT || 3000, () => console.log('Chat chal raha hai'));
+io.on('connection', s => {
+  s.use(([ev], next) => { if (ev !== 'find' || s.data.gender) next(); });
+  s.on('profile', p => {
+    const age = (Date.now() - Date.parse(p && p.dob)) / 31557600000;
+    if (age >= 18 && age < 100 && ['Male', 'Female'].includes(p.gender)) s.data.gender = p.gender;
+  });
+  s.on('find', () => {
+    if (!s.partner) return;
+    s.emit('info', s.partner.data.gender);
+    s.partner.emit('info', s.data.gender);
+  });
+});
