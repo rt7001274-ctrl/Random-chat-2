@@ -30,3 +30,21 @@ socket.on('left', () => { chatting(false); add('Partner chala gaya. Next dabayei
 socket.on('disconnect', () => { chatting(false); add('Connection toot gaya.'); });
 socket.on('connect_error', () => add('Connect nahi ho paya.'));
   </script>
+<div id="gate" style="position:fixed;inset:0;background:#fff;padding:24px">
+<h3>Login</h3>
+<p>Gender: <select id="gender"><option value="">Select</option><option>Male</option><option>Female</option></select></p>
+<p>Date of birth: <input type="date" id="dob"></p>
+<button id="enter">Enter</button>
+</div>
+<script>
+let profile;
+$('enter').onclick = () => {
+  const age = (Date.now() - Date.parse($('dob').value)) / 31557600000;
+  if (!$('gender').value || !(age >= 18 && age < 100)) return alert('Gender ane sachi DOB nakho. Fakt 18+.');
+  profile = { gender: $('gender').value, dob: $('dob').value };
+  socket.emit('profile', profile);
+  $('gate').style.display = 'none';
+};
+socket.on('connect', () => { if (profile) socket.emit('profile', profile); });
+socket.on('info', g => add('Partner: ' + g));
+</script>
