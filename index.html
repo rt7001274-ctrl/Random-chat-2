@@ -48,3 +48,21 @@ $('enter').onclick = () => {
 socket.on('connect', () => { if (profile) socket.emit('profile', profile); });
 socket.on('info', g => add('Partner: ' + g));
 </script>
+<script>
+$('gate').style.overflow = 'auto';
+$('gate').insertAdjacentHTML('beforeend', `
+<p><small>Enter dabakar aap niche ke niyam aur Privacy Policy maante hain.</small></p>
+<details><summary>Niyam</summary><ul>
+<li>Sirf 18+.</li>
+<li>Gaali, dhamki, ashleel baat, spam aur dhokha mana hai.</li>
+<li>Phone number, address, OTP ya bank jaankari share na karein.</li>
+<li>Bura vyavhaar ho to Report dabayein. Kai reports par ban lag sakta hai.</li>
+</ul></details>
+<details><summary>Privacy Policy</summary><ul>
+<li>Gender aur date of birth server ko bheje jaate hain aur connection ke dauraan memory mein rehte hain. Aapka gender partner ko dikhta hai.</li>
+<li>IP address report aur ban ke liye use hota hai.</li>
+<li>Hamara code messages save nahi karta. Partner screenshot le sakta hai.</li>
+<li>Website Render par hai, jo apne logs rakh sakta hai.</li>
+<li>Contact: YOUR_EMAIL</li>
+</ul></details>`);
+</script>
