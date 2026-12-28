@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Random Chat</title>
+<style>
+body{margin:0 auto;max-width:560px;height:100dvh;display:flex;flex-direction:column;font:16px system-ui}
+header,footer{display:flex;gap:8px;padding:10px;align-items:center}
+header b{flex:1}
+#log{flex:1;overflow:auto;padding:10px;overflow-wrap:anywhere}
+input{flex:1;min-width:0;padding:10px}button{padding:10px 14px}
+</style>
+<header><b>Random Chat</b><span id="online"></span><button id="report">Report</button><button id="next">Start</button></header>
+<div id="log">Sirf 18+. Personal jaankari share na karein.</div>
+<footer><input id="in" maxlength="500" placeholder="Message..."><button id="send">Bhejo</button></footer>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $ = id => document.getElementById(id), socket = io();
+function add(t) { const d = document.createElement('p'); d.textContent = t; $('log').append(d); $('log').scrollTop = 1e9; }
+function chatting(on) { $('in').disabled = $('send').disabled = $('report').disabled = !on; }
+chatting(false);
+$('next').onclick = () => { $('log').replaceChildren(); chatting(false); $('next').textContent = 'Next'; socket.emit('find'); };
+function send() { const t = $('in').value.trim(); if (!t || $('send').disabled) return; socket.emit('msg', t); add('Aap: ' + t); $('in').value = ''; }
+$('send').onclick = send;
+$('in').onkeydown = e => { if (e.key === 'Enter') send(); };
+$('report').onclick = () => { socket.emit('report'); chatting(false); add('Report ho gaya. Next dabayein.'); };
+socket.on('online', n => $('online').textContent = n + ' online');
+socket.on('waiting', () => add('Partner dhoondh rahe hain...'));
+socket.on('matched', () => { $('log').replaceChildren(); chatting(true); add('Partner mil gaya!'); });
+socket.on('msg', t => add('Stranger: ' + t));
+socket.on('left', () => { chatting(false); add('Partner chala gaya. Next dabayein.'); });
+socket.on('disconnect', () => { chatting(false); add('Connection toot gaya.'); });
+socket.on('connect_error', () => add('Connect nahi ho paya.'));
+  </script>
