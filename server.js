@@ -78,3 +78,14 @@ io.on('connection', s => {
     s.partner.emit('info', s.data.gender);
   });
 });
+io.on('connection', s => {
+  s.use((packet, next) => {
+    if (packet[0] === 'msg' && typeof packet[1] === 'string') {
+      packet[1] = packet[1]
+        .replace(/(https?:\/\/|www\.)\S+|\S+\.(com|in|net|org|me)\b\S*/gi, '***')
+        .replace(/\p{Nd}(?:[\s.\-()]*\p{Nd}){7,}/gu, '***')
+        .replace(/\b(sex|sexy|nude|nudes|fuck|porn|boobs)\b/gi, '***');
+    }
+    next();
+  });
+});
